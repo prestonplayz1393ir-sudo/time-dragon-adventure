@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Dragon Adventure 🌌🐉</title>
+<style>
+  body { margin:0; font-family:sans-serif; background:#0b0c1c; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; overflow:hidden;}
+  #game { width:100%; max-width:600px; height:90vh; background:#121228; border-radius:15px; padding:10px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
+  h1 { text-align:center; margin:5px; }
+  #screen { width:100%; flex:1; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .hidden { display:none; }
+  #dragonFight img { width:150px; transition: transform 0.3s; }
+  #dragonHp { width:80%; height:20px; background:#333; border-radius:10px; margin:10px 0; }
+  #dragonHpInner { height:100%; background:red; border-radius:10px; width:100%; transition: width 0.3s; }
+  .button { padding:10px 20px; margin:5px; border:none; border-radius:8px; background:#1e90ff; color:#fff; font-weight:bold; cursor:pointer; }
+  .button:hover { background:#63b3ed; }
+  #blackjack img { width:60px; margin:2px; transition: transform 0.3s; }
+  #quiz button { margin:5px; background:#ff6347; color:#fff; cursor:pointer; border:none; border-radius:8px; padding:10px 15px; }
+  #quiz button:hover { background:#ff8566; }
+  .fireworks { position:absolute; width:100%; height:100%; top:0; left:0; pointer-events:none; }
+  .spark { position:absolute; width:6px; height:6px; background:#ff0; border-radius:50%; animation: sparkAnim 1s linear infinite; }
+  @keyframes sparkAnim {0%{transform:translate(0,0) rotate(0deg) scale(1);}50%{transform:translate(200px,-150px) rotate(180deg) scale(0.5);}100%{transform:translate(0,0) rotate(360deg) scale(1);}}
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>Time Dragon Adventure 🌌🐉</h1>
+  <div id="screen">
+    <div id="intro">
+      <p>⚡ Power your time machine with first 10 elements! ⚡</p>
+      <button class="button" id="startBtn">Activate Time Machine</button>
+    </div>
+
+    <div id="dragonFight" class="hidden">
+      <p>🔥 Dragon Appeared! Tap attack!</p>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/63/Dragon_icon.png" id="dragonImg">
+      <div id="dragonHp"><div id="dragonHpInner"></div></div>
+      <button class="button" id="attackBtn">Attack Dragon</button>
+    </div>
+
+    <div id="blackjack" class="hidden">
+      <p>♠️ Blackjack vs 3 AI Players ♠️</p>
+      <div id="cardsContainer"></div>
+      <button class="button" id="drawBtn">Draw Card</button>
+      <button class="button" id="finishBtn">Finish Round</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+      <p id="quizQuestion"></p>
+      <div id="quizAnswers"></div>
+    </div>
+
+    <div id="victory" class="hidden">
+      <h2>🎉 You Escaped the Dragon & Won! 🎉</h2>
+      <div class="fireworks" id="fireworks"></div>
+      <button class="button" id="restartBtn">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let dragonHp = 100;
+const dragonImg = document.getElementById('dragonImg');
+const dragonHpInner = document.getElementById('dragonHpInner');
+const intro = document.getElementById('intro');
+const startBtn = document.getElementById('startBtn');
+const dragonFight = document.getElementById('dragonFight');
+const attackBtn = document.getElementById('attackBtn');
+const blackjack = document.getElementById('blackjack');
+const cardsContainer = document.getElementById('cardsContainer');
+const drawBtn = document.getElementById('drawBtn');
+const finishBtn = document.getElementById('finishBtn');
+const quiz = document.getElementById('quiz');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizAnswers = document.getElementById('quizAnswers');
+const victory = document.getElementById('victory');
+const restartBtn = document.getElementById('restartBtn');
+const fireworks = document.getElementById('fireworks');
+
+startBtn.onclick = () => {
+  intro.classList.add('hidden');
+  dragonFight.classList.remove('hidden');
+  dragonHp = 100;
+  dragonHpInner.style.width = '100%';
+};
+
+attackBtn.onclick = () => {
+  let dmg = Math.floor(Math.random()*20)+5;
+  dragonHp -= dmg;
+  if(dragonHp<0) dragonHp=0;
+  dragonHpInner.style.width = dragonHp+'%';
+  dragonImg.style.transform = `translateX(${Math.random()*40-20}px)`;
+  if(dragonHp<=0){
+    dragonFight.classList.add('hidden');
+    startBlackjack();
+  }
+};
+
+function startBlackjack(){
+  blackjack.classList.remove('hidden');
+  cardsContainer.innerHTML='';
+}
+
+drawBtn.onclick = () => {
+  let card = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  let suit = ['♠','♥','♦','♣'];
+  let cardImg = document.createElement('img');
+  cardImg.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Playing_card_back.svg/120px-Playing_card_back.svg.png';
+  cardsContainer.appendChild(cardImg);
+};
+
+finishBtn.onclick = () => {
+  blackjack.classList.add('hidden');
+  startQuiz();
+};
+
+const quizQuestions = [
+  {q:"1st element of periodic table?", a:["Hydrogen","Helium","Lithium","Beryllium"], correct:"Hydrogen"},
+  {q:"Atomic number of Carbon?", a:["6","12","8","14"], correct:"6"},
+  {q:"Neon lights use which element?", a:["Neon","Argon","Krypton","Xenon"], correct:"Neon"}
+];
+let currentQuiz = 0;
+
+function startQuiz(){
+  quiz.classList.remove('hidden');
+  loadQuiz();
+}
+
+function loadQuiz(){
+  quizQuestion.textContent = quizQuestions[currentQuiz].q;
+  quizAnswers.innerHTML='';
+  quizQuestions[currentQuiz].a.forEach(ans => {
+    let btn = document.createElement('button');
+    btn.textContent=ans;
+    btn.onclick = () => {
+      if(ans===quizQuestions[currentQuiz].correct){
+        currentQuiz++;
+        if(currentQuiz>=quizQuestions.length){
+          quiz.classList.add('hidden');
+          showVictory();
+        } else loadQuiz();
+      } else {
+        alert('Wrong! Try again.');
+      }
+    };
+    quizAnswers.appendChild(btn);
+  });
+}
+
+function showVictory(){
+  victory.classList.remove('hidden');
+  createFireworks();
+}
+
+restartBtn.onclick = () => {
+  victory.classList.add('hidden');
+  currentQuiz=0;
+  intro.classList.remove('hidden');
+  fireworks.innerHTML='';
+};
+
+function createFireworks(){
+  for(let i=0;i<20;i++){
+    let spark = document.createElement('div');
+    spark.className='spark';
+    spark.style.left = Math.random()*100+'%';
+    spark.style.top = Math.random()*100+'%';
+    spark.style.background = ['#ff0','#f0f','#0ff','#f00','#0f0'][Math.floor(Math.random()*5)];
+    fireworks.appendChild(spark);
+  }
+}
+</script>
+
+</body>
+</html>
